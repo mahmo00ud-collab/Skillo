@@ -422,7 +422,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text
         <h1>{{ t.coursesT }}</h1>
         <div class="grid">
           <a class="card" v-for="c in courseList" :key="c.id" :href="'#/courses?id=' + c.id">
-            <div class="cv" style="height:90px;font-size:22px;padding:0 10px;text-align:center">{{ c.title }}</div>
+            <div class="cv" style="height:90px;font-size:22px;padding:0 10px;text-align:center;background:linear-gradient(135deg,#1d6fe0,#1aa0bf)">{{ c.title }}</div>
             <div class="bd">
               <div class="s"><span class="av"></span>{{ c.ownerName }}</div>
               <div class="r"><span><span class="st">&#9733;</span> {{ c.n ? c.avg + ' (' + c.n + ')' : '-' }}</span><span>{{ c.lessonCount || 0 }} {{ t.lessonscount }}</span></div>
