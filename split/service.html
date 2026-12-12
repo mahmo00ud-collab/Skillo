@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skillo &mdash; Service</title>
+<link rel="icon" href="data:,">
+<!-- One shared stylesheet for every page. -->
+<link rel="stylesheet" href="style.css">
+<!-- Vue 3, global build, straight from the CDN. No npm, no build step. -->
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+</head>
+<body>
+
+<!-- Every page has the same root element: the shared header, then this page's screen. -->
+<div id="app" v-cloak>
+
+  <header>
+    <a class="logo" href="index.html">skill<b>o</b></a>
+    <nav>
+      <a v-for="l in navLinks" :key="l.href" :href="l.href" :class="{ on: isOn(l.page) }">{{ l.label }}</a>
+    </nav>
+    <div class="sp"></div>
+    <template v-if="user">
+      <span class="bal">{{ t.bal }}: {{ user.balance || 0 }} {{ t.pts }}</span>
+      <button class="lang" @click="logout">{{ t.nav.logout }}</button>
+    </template>
+    <template v-else>
+      <a class="lang" href="login.html">{{ t.nav.login }}</a>
+      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+    </template>
+    <button class="lang" @click="toggleLang">{{ t.lb }}</button>
+  </header>
+
+  <main>
+    <p v-if="!svc">{{ t.nf }}</p>
+    <template v-else>
+      <p><a class="lnk" href="services.html">&larr; {{ t.back }}</a></p>
+      <div class="panel" style="padding:0;overflow:hidden">
+        <div class="cv big" :style="{ background: G[svc.g % 6] }">{{ svc.label }}</div>
+        <div class="two" style="padding:24px">
+          <div>
+            <h1>{{ L(svc.title) }}</h1>
+            <p class="body">{{ L(svc.desc) }}</p>
+            <h2>{{ t.reviews }}</h2>
+            <div class="rev" v-for="r in svcReviews" :key="r.id">
+              <b>{{ r.name }}</b> <span class="st">{{ stars(r.rating) }}</span><br>{{ r.comment }}
+            </div>
+            <p v-if="!svcReviews.length">{{ t.noreviews }}</p>
+          </div>
+          <div class="panel side">
+            <span class="av big"></span>
+            <h3>{{ L(svc.seller) }}</h3>
+            <div><span class="st">&#9733;</span> {{ svcAvg }} &middot; {{ svcCount }}</div>
+            <p class="pr price">{{ svc.price }} {{ t.pts }}</p>
+            <p v-if="!svc.ownerUid">{{ t.unavail }}</p>
+            <p v-else-if="user && svc.ownerUid === user.id">{{ t.selfown }}</p>
+            <a v-else class="pbtn block" :href="'request.html?id=' + svc.id">{{ t.reqsvc }}</a>
+            <div class="ok" style="margin-top:12px">{{ t.verified }}</div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </main>
+</div>
+
+<!-- If the CDN is blocked or you are offline, say so instead of showing a blank page. -->
+<div id="bootfail" class="note">
+  Could not load the page. Check your internet connection, then reload.
+</div>
+<script>
+  // Warn instead of failing silently when Vue or a script file did not load.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var app = document.getElementById('app');
+      if (!window.Vue || !app || !app.children.length) document.getElementById('bootfail').style.display = 'block';
+    }, 4000);
+  });
+</script>
+
+<!-- This page's own entry point: it mounts the shared app on this screen. -->
+<script type="module">
+  import { mountPage } from "./app.js";
+  mountPage("service");
+</script>
+
+</body>
+</html>

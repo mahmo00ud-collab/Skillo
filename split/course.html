@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skillo &mdash; Course</title>
+<link rel="icon" href="data:,">
+<!-- One shared stylesheet for every page. -->
+<link rel="stylesheet" href="style.css">
+<!-- Vue 3, global build, straight from the CDN. No npm, no build step. -->
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+</head>
+<body>
+
+<!-- Every page has the same root element: the shared header, then this page's screen. -->
+<div id="app" v-cloak>
+
+  <header>
+    <a class="logo" href="index.html">skill<b>o</b></a>
+    <nav>
+      <a v-for="l in navLinks" :key="l.href" :href="l.href" :class="{ on: isOn(l.page) }">{{ l.label }}</a>
+    </nav>
+    <div class="sp"></div>
+    <template v-if="user">
+      <span class="bal">{{ t.bal }}: {{ user.balance || 0 }} {{ t.pts }}</span>
+      <button class="lang" @click="logout">{{ t.nav.logout }}</button>
+    </template>
+    <template v-else>
+      <a class="lang" href="login.html">{{ t.nav.login }}</a>
+      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+    </template>
+    <button class="lang" @click="toggleLang">{{ t.lb }}</button>
+  </header>
+
+  <main>
+    <p v-if="!course">{{ t.nf }} <a class="lnk" href="courses.html">&larr; {{ t.back }}</a></p>
+    <template v-else>
+      <p><a class="lnk" href="courses.html">&larr; {{ t.back }}</a></p>
+      <div class="panel">
+        <h1>{{ course.title }}</h1>
+        <p>{{ t.coursesby }} {{ course.ownerName }} &middot; <span class="st">&#9733;</span> {{ course.n ? course.avg + ' (' + course.n + ')' : '-' }} &middot; {{ course.lessonCount || 0 }} {{ t.lessonscount }}</p>
+        <p class="pre">{{ course.desc }}</p>
+        <p class="pr">{{ course.price }} {{ t.pts }}</p>
+        <div class="ok" v-if="owned">{{ course.ownerUid === user.id ? t.selfown : t.owned }}</div>
+        <template v-else>
+          <button class="pbtn" :disabled="buyBusy" @click="buyCourse">{{ t.buycourse }}</button>
+          <div class="err">{{ buyErr }}</div>
+        </template>
+      </div>
+
+      <template v-if="owned">
+        <h2>{{ t.lessons }}</h2>
+        <div class="panel" v-for="l in lessons" :key="l.id">
+          <h3>{{ l.title }}</h3>
+          <p v-if="l.kind === 'text'" class="pre">{{ l.content }}</p>
+          <template v-else-if="safeUrl(l.content)">
+            <iframe v-if="l.kind === 'video' && ytId(l.content)" class="vid" :src="'https://www.youtube.com/embed/' + ytId(l.content)" allowfullscreen></iframe>
+            <p v-else><a class="lnk" :href="l.content" target="_blank" rel="noopener noreferrer">{{ l.content }}</a></p>
+          </template>
+          <p v-else>{{ l.content }}</p>
+        </div>
+        <p v-if="!lessons.length">{{ t.none2 }}</p>
+      </template>
+
+      <h2>{{ t.reviews2 }}</h2>
+      <div class="panel">
+        <div class="rev" v-for="r in course.revs" :key="r.id">
+          <b>{{ r.name }}</b> <span class="st">{{ stars(r.rating) }}</span><br>{{ r.comment }}
+        </div>
+        <p v-if="!course.revs.length">{{ t.noreviews }}</p>
+        <div class="row2" style="margin-top:12px" v-if="isPurchased && !myReview">
+          <select v-model.number="revRating" class="inline">
+            <option v-for="n in [5,4,3,2,1]" :key="n" :value="n">{{ stars(n) }}</option>
+          </select>
+          <input v-model="revComment" :placeholder="t.comment" maxlength="500" class="inline">
+          <button class="pbtn sm" @click="submitCourseReview">{{ t.submitrev }}</button>
+        </div>
+      </div>
+    </template>
+  </main>
+</div>
+
+<!-- If the CDN is blocked or you are offline, say so instead of showing a blank page. -->
+<div id="bootfail" class="note">
+  Could not load the page. Check your internet connection, then reload.
+</div>
+<script>
+  // Warn instead of failing silently when Vue or a script file did not load.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var app = document.getElementById('app');
+      if (!window.Vue || !app || !app.children.length) document.getElementById('bootfail').style.display = 'block';
+    }, 4000);
+  });
+</script>
+
+<!-- This page's own entry point: it mounts the shared app on this screen. -->
+<script type="module">
+  import { mountPage } from "./app.js";
+  mountPage("courses");
+</script>
+
+</body>
+</html>
