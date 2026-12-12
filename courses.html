@@ -100,9 +100,9 @@
     </template>
 
     <template v-else>
-      <p v-if="!course">{{ t.nf }} <a class="lnk" href="courses.html">&larr; {{ t.back }}</a></p>
+      <p v-if="!course">{{ t.nf }} <a class="lnk" href="courses.html">&larr; {{ t.coursesT }}</a></p>
       <template v-else>
-        <p><a class="lnk" href="courses.html">&larr; {{ t.back }}</a></p>
+        <p><a class="lnk" href="courses.html">&larr; {{ t.coursesT }}</a></p>
         <div class="panel">
           <h1>{{ course.title }}</h1>
           <p>{{ t.coursesby }} {{ course.ownerName }} &middot; <span class="st">&#9733;</span> {{ course.n ? course.avg + ' (' + course.n + ')' : '-' }} &middot; {{ course.lessonCount || 0 }} {{ t.lessonscount }}</p>
