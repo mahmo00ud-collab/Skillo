@@ -26,26 +26,125 @@
       <button class="lang" @click="logout">{{ t.nav.logout }}</button>
     </template>
     <template v-else>
-      <a class="lang" href="login.html">{{ t.nav.login }}</a>
-      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+      <a class="lang" href="auth.html">{{ t.nav.login }}</a>
+      <a class="lang" href="auth.html?mode=signup">{{ t.nav.signup }}</a>
     </template>
     <button class="lang" @click="toggleLang">{{ t.lb }}</button>
   </header>
 
-  <main>
-    <h1>{{ t.coursesT }}</h1>
-    <div class="grid">
-      <a class="card" v-for="c in courseList" :key="c.id" :href="'course.html?id=' + c.id">
-        <div class="cv" style="height:90px;font-size:22px;padding:0 10px;text-align:center;background:linear-gradient(135deg,#1d6fe0,#1aa0bf)">{{ c.title }}</div>
-        <div class="bd">
-          <div class="s"><span class="av"></span>{{ c.ownerName }}</div>
-          <div class="r"><span><span class="st">&#9733;</span> {{ c.n ? c.avg + ' (' + c.n + ')' : '-' }}</span><span>{{ c.lessonCount || 0 }} {{ t.lessonscount }}</span></div>
-          <p class="pr">{{ c.price }} {{ t.pts }}</p>
-        </div>
-      </a>
+    <div class="bar" v-if="sub !== 'detail'" style="margin-bottom:18px">
+      <button class="chip" :class="{ on: sub === 'list' }" @click="sub = 'list'">{{ t.coursesT }}</button>
+      <button class="chip" :class="{ on: sub === 'mine' }" @click="sub = 'mine'">{{ t.nav.mycourses }}</button>
     </div>
-    <p v-if="!courseList.length">{{ t.nocourses }}</p>
-    <div class="note">{{ t.demo }}</div>
+
+    <template v-if="sub === 'list'">
+      <h1>{{ t.coursesT }}</h1>
+      <div class="grid">
+        <a class="card" v-for="c in courseList" :key="c.id" :href="'courses.html?id=' + c.id">
+          <div class="cv" style="height:90px;font-size:22px;padding:0 10px;text-align:center;background:linear-gradient(135deg,#1d6fe0,#1aa0bf)">{{ c.title }}</div>
+          <div class="bd">
+            <div class="s"><span class="av"></span>{{ c.ownerName }}</div>
+            <div class="r"><span><span class="st">&#9733;</span> {{ c.n ? c.avg + ' (' + c.n + ')' : '-' }}</span><span>{{ c.lessonCount || 0 }} {{ t.lessonscount }}</span></div>
+            <p class="pr">{{ c.price }} {{ t.pts }}</p>
+          </div>
+        </a>
+      </div>
+      <p v-if="!courseList.length">{{ t.nocourses }}</p>
+      <div class="note">{{ t.demo }}</div>
+    </template>
+
+    <template v-else-if="sub === 'mine'">
+      <h1>{{ t.bought }}</h1>
+      <div class="panel tbl">
+        <table v-if="bought.length">
+          <tbody>
+            <tr v-for="c in bought" :key="c.id">
+              <td>{{ c.title }}</td>
+              <td>{{ c.ownerName }}</td>
+              <td><a class="pbtn sm" style="display:inline-block" :href="'courses.html?id=' + c.id">{{ t.open }}</a></td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else>{{ t.nomine }}</p>
+      </div>
+
+      <h1>{{ t.created }}</h1>
+      <div class="panel tbl">
+        <table v-if="created.length">
+          <tbody>
+            <tr v-for="c in created" :key="c.id">
+              <td>{{ c.title }}</td>
+              <td><span class="badge" :class="badgeClass(c.status)">{{ t[c.status] || c.status }}</span></td>
+              <td>{{ c.lessonCount || 0 }} {{ t.lessonscount }}</td>
+              <td>
+                <a class="pbtn sm" style="display:inline-block" :href="'courses.html?id=' + c.id">{{ t.open }}</a>
+                <button class="pbtn sm sec" @click="openLessonForm(c.id)">{{ t.addlesson }}</button>
+
+                <div v-if="lessonForm[c.id] && lessonForm[c.id].open" class="panel form" style="max-width:none">
+                  <input v-model="lessonForm[c.id].title" :placeholder="t.lessontitle" maxlength="100">
+                  <select v-model="lessonForm[c.id].kind">
+                    <option value="text">{{ t.ktext }}</option>
+                    <option value="video">{{ t.kvideo }}</option>
+                    <option value="link">{{ t.klink }}</option>
+                  </select>
+                  <textarea v-model="lessonForm[c.id].content" rows="3" :placeholder="t.lcontent"></textarea>
+                  <button class="pbtn sm" @click="addLesson(c)">{{ t.addlesson }}</button>
+                  <div class="err">{{ lessonForm[c.id].err }}</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else>{{ t.nomine }}</p>
+      </div>
+    </template>
+
+    <template v-else>
+      <p v-if="!course">{{ t.nf }} <a class="lnk" href="courses.html">&larr; {{ t.back }}</a></p>
+      <template v-else>
+        <p><a class="lnk" href="courses.html">&larr; {{ t.back }}</a></p>
+        <div class="panel">
+          <h1>{{ course.title }}</h1>
+          <p>{{ t.coursesby }} {{ course.ownerName }} &middot; <span class="st">&#9733;</span> {{ course.n ? course.avg + ' (' + course.n + ')' : '-' }} &middot; {{ course.lessonCount || 0 }} {{ t.lessonscount }}</p>
+          <p class="pre">{{ course.desc }}</p>
+          <p class="pr">{{ course.price }} {{ t.pts }}</p>
+          <div class="ok" v-if="owned">{{ course.ownerUid === user.id ? t.selfown : t.owned }}</div>
+          <template v-else>
+            <button class="pbtn" :disabled="buyBusy" @click="buyCourse">{{ t.buycourse }}</button>
+            <div class="err">{{ buyErr }}</div>
+          </template>
+        </div>
+
+        <template v-if="owned">
+          <h2>{{ t.lessons }}</h2>
+          <div class="panel" v-for="l in lessons" :key="l.id">
+            <h3>{{ l.title }}</h3>
+            <p v-if="l.kind === 'text'" class="pre">{{ l.content }}</p>
+            <template v-else-if="safeUrl(l.content)">
+              <iframe v-if="l.kind === 'video' && ytId(l.content)" class="vid" :src="'https://www.youtube.com/embed/' + ytId(l.content)" allowfullscreen></iframe>
+              <p v-else><a class="lnk" :href="l.content" target="_blank" rel="noopener noreferrer">{{ l.content }}</a></p>
+            </template>
+            <p v-else>{{ l.content }}</p>
+          </div>
+          <p v-if="!lessons.length">{{ t.none2 }}</p>
+        </template>
+
+        <h2>{{ t.reviews2 }}</h2>
+        <div class="panel">
+          <div class="rev" v-for="r in course.revs" :key="r.id">
+            <b>{{ r.name }}</b> <span class="st">{{ stars(r.rating) }}</span><br>{{ r.comment }}
+          </div>
+          <p v-if="!course.revs.length">{{ t.noreviews }}</p>
+          <div class="row2" style="margin-top:12px" v-if="isPurchased && !myReview">
+            <select v-model.number="revRating" class="inline">
+              <option v-for="n in [5,4,3,2,1]" :key="n" :value="n">{{ stars(n) }}</option>
+            </select>
+            <input v-model="revComment" :placeholder="t.comment" maxlength="500" class="inline">
+            <button class="pbtn sm" @click="submitCourseReview">{{ t.submitrev }}</button>
+          </div>
+        </div>
+      </template>
+    </template>
   </main>
 </div>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skillo &mdash; My requests</title>
+<title>Skillo &mdash; Requests</title>
 <link rel="icon" href="data:,">
 <!-- One shared stylesheet for every page. -->
 <link rel="stylesheet" href="style.css">
@@ -26,69 +26,130 @@
       <button class="lang" @click="logout">{{ t.nav.logout }}</button>
     </template>
     <template v-else>
-      <a class="lang" href="login.html">{{ t.nav.login }}</a>
-      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+      <a class="lang" href="auth.html">{{ t.nav.login }}</a>
+      <a class="lang" href="auth.html?mode=signup">{{ t.nav.signup }}</a>
     </template>
     <button class="lang" @click="toggleLang">{{ t.lb }}</button>
   </header>
 
-  <main>
-    <h1>{{ t.mine }}</h1>
-    <div class="panel tbl">
-      <table v-if="mine.length">
-        <thead>
-          <tr><th>{{ t.service }}</th><th>{{ t.amount }}</th><th>{{ t.status }}</th><th>{{ t.date }}</th><th></th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in mine" :key="r.id">
-            <td>{{ L(r.service) }}<br><small>{{ t.fromtxt }} {{ L(r.seller) }}</small></td>
-            <td>{{ r.price }} {{ t.pts }}</td>
-            <td><span class="badge" :class="badgeClass(r.status)">{{ t[r.status] || r.status }}</span></td>
-            <td>{{ fmt(r.created) }}</td>
-            <td>
-              <button v-if="r.status === 'pending'" class="pbtn sm red" @click="doRequestAction('cancel', r.id)">{{ t.cancelreq }}</button>
-              <button v-else-if="r.status === 'delivered'" class="pbtn sm" @click="doRequestAction('confirm', r.id)">{{ t.confirmpay }}</button>
-              <template v-else-if="r.status === 'completed'">
-                <span v-if="rating[r.id] && rated[r.id]">{{ t.rated }}: <span class="st">{{ stars(rated[r.id]) }}</span></span>
-                <span v-else class="row2">
-                  <select v-model.number="rating[r.id]" class="inline">
-                    <option v-for="n in [5,4,3,2,1]" :key="n" :value="n">{{ stars(n) }}</option>
-                  </select>
-                  <input v-model="comment[r.id]" :placeholder="t.comment" maxlength="500" class="inline">
-                  <button class="pbtn sm" @click="doRequestAction('rate', r.id)">{{ t.submitrev }}</button>
-                </span>
-              </template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-else>{{ t.none }}</p>
+    <div class="bar" style="margin-bottom:18px">
+      <button class="chip" :class="{ on: sub === 'mine' }" @click="sub = 'mine'">{{ t.mine }}</button>
+      <button class="chip" :class="{ on: sub === 'incoming' }" @click="sub = 'incoming'">{{ t.incoming }}</button>
+      <button class="chip" :class="{ on: sub === 'earn' }" @click="sub = 'earn'">{{ t.earnT }}</button>
     </div>
 
-    <h1>{{ t.incoming }}</h1>
-    <div class="panel tbl">
-      <table v-if="incoming.length">
-        <thead>
-          <tr><th>{{ t.service }}</th><th>{{ t.buyer }}</th><th>{{ t.amount }}</th><th>{{ t.status }}</th><th></th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in incoming" :key="r.id">
-            <td>{{ L(r.service) }}<br><small>{{ r.details }}</small></td>
-            <td>{{ t.buyer }}: {{ r.name }}<br><small>@{{ unameOf(r.email) }}</small></td>
-            <td>{{ r.price }} {{ t.pts }}</td>
-            <td><span class="badge" :class="badgeClass(r.status)">{{ t[r.status] || r.status }}</span></td>
-            <td>
-              <template v-if="r.status === 'pending'">
-                <button class="pbtn sm" @click="doRequestAction('accept', r.id)">{{ t.accept }}</button>
-                <button class="pbtn sm red" @click="doRequestAction('decline', r.id)">{{ t.decline }}</button>
-              </template>
-              <button v-else-if="r.status === 'accepted'" class="pbtn sm" @click="doRequestAction('deliver', r.id)">{{ t.markdel }}</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-else>{{ t.none }}</p>
-    </div>
+    <template v-if="sub === 'mine'">
+      <h1>{{ t.mine }}</h1>
+      <div class="panel tbl">
+        <table v-if="mine.length">
+          <thead>
+            <tr><th>{{ t.service }}</th><th>{{ t.amount }}</th><th>{{ t.status }}</th><th>{{ t.date }}</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in mine" :key="r.id">
+              <td>{{ L(r.service) }}<br><small>{{ t.fromtxt }} {{ L(r.seller) }}</small></td>
+              <td>{{ r.price }} {{ t.pts }}</td>
+              <td><span class="badge" :class="badgeClass(r.status)">{{ t[r.status] || r.status }}</span></td>
+              <td>{{ fmt(r.created) }}</td>
+              <td>
+                <button v-if="r.status === 'pending'" class="pbtn sm red" @click="doRequestAction('cancel', r.id)">{{ t.cancelreq }}</button>
+                <button v-else-if="r.status === 'delivered'" class="pbtn sm" @click="doRequestAction('confirm', r.id)">{{ t.confirmpay }}</button>
+                <template v-else-if="r.status === 'completed'">
+                  <span v-if="rating[r.id] && rated[r.id]">{{ t.rated }}: <span class="st">{{ stars(rated[r.id]) }}</span></span>
+                  <span v-else class="row2">
+                    <select v-model.number="rating[r.id]" class="inline">
+                      <option v-for="n in [5,4,3,2,1]" :key="n" :value="n">{{ stars(n) }}</option>
+                    </select>
+                    <input v-model="comment[r.id]" :placeholder="t.comment" maxlength="500" class="inline">
+                    <button class="pbtn sm" @click="doRequestAction('rate', r.id)">{{ t.submitrev }}</button>
+                  </span>
+                </template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else>{{ t.none }}</p>
+      </div>
+    </template>
+
+    <template v-else-if="sub === 'incoming'">
+      <h1>{{ t.incoming }}</h1>
+      <div class="panel tbl">
+        <table v-if="incoming.length">
+          <thead>
+            <tr><th>{{ t.service }}</th><th>{{ t.buyer }}</th><th>{{ t.amount }}</th><th>{{ t.status }}</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in incoming" :key="r.id">
+              <td>{{ L(r.service) }}<br><small>{{ r.details }}</small></td>
+              <td>{{ t.buyer }}: {{ r.name }}<br><small>@{{ unameOf(r.email) }}</small></td>
+              <td>{{ r.price }} {{ t.pts }}</td>
+              <td><span class="badge" :class="badgeClass(r.status)">{{ t[r.status] || r.status }}</span></td>
+              <td>
+                <template v-if="r.status === 'pending'">
+                  <button class="pbtn sm" @click="doRequestAction('accept', r.id)">{{ t.accept }}</button>
+                  <button class="pbtn sm red" @click="doRequestAction('decline', r.id)">{{ t.decline }}</button>
+                </template>
+                <button v-else-if="r.status === 'accepted'" class="pbtn sm" @click="doRequestAction('deliver', r.id)">{{ t.markdel }}</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else>{{ t.none }}</p>
+      </div>
+    </template>
+
+    <template v-else>
+      <h1>{{ t.earnT }}</h1>
+      <div class="two" style="grid-template-columns:1fr 1.4fr">
+        <div class="panel">
+          <p>{{ t.earned }}</p>
+          <h1 style="font-size:40px;color:#0b3a45">{{ (user && user.earned) || 0 }} {{ t.pts }}</h1>
+          <p class="hint">{{ t.collectnote }}</p>
+        </div>
+        <div class="panel form" style="max-width:none">
+          <h2>{{ t.wd }}</h2>
+          <label for="wd_p">{{ t.wdp }}</label>
+          <input id="wd_p" v-model="wdPoints" type="number" placeholder="100" :class="{ bad: wdErr }">
+          <div class="err">{{ wdErr }}</div>
+          <label for="wd_m">{{ t.recv }}</label>
+          <select id="wd_m" v-model="wdMethod">
+            <option>Vodafone Cash</option>
+            <option>InstaPay</option>
+          </select>
+          <button class="pbtn" @click="submitWithdraw">{{ t.reqwd }}</button>
+          <p class="hint">{{ t.wdmin }}</p>
+          <div class="ok" v-if="wdOk">{{ wdOk }}</div>
+        </div>
+      </div>
+
+      <div class="panel tbl">
+        <h2>{{ t.salesh }}</h2>
+        <table v-if="credits.length">
+          <tbody>
+            <tr v-for="c in credits" :key="c.id">
+              <td>{{ t['kind_' + c.kind] || c.kind }}</td><td>+{{ c.amount }}</td><td>{{ fmt(c.created) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else>{{ t.none }}</p>
+      </div>
+
+      <div class="panel tbl">
+        <h2>{{ t.hist }}</h2>
+        <table v-if="withdrawals.length">
+          <tbody>
+            <tr v-for="x in withdrawals" :key="x.id">
+              <td>-{{ x.points }}</td>
+              <td><span class="badge" :class="badgeClass(x.status)">{{ t[x.status] || x.status }}</span></td>
+              <td>{{ fmt(x.created) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else>{{ t.none }}</p>
+      </div>
+      <div class="note">{{ t.demo }}</div>
+    </template>
   </main>
 </div>
 

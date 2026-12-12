@@ -26,13 +26,12 @@
       <button class="lang" @click="logout">{{ t.nav.logout }}</button>
     </template>
     <template v-else>
-      <a class="lang" href="login.html">{{ t.nav.login }}</a>
-      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+      <a class="lang" href="auth.html">{{ t.nav.login }}</a>
+      <a class="lang" href="auth.html?mode=signup">{{ t.nav.signup }}</a>
     </template>
     <button class="lang" @click="toggleLang">{{ t.lb }}</button>
   </header>
 
-  <main>
     <p v-if="!svc">{{ t.nf }}</p>
     <template v-else>
       <p><a class="lnk" href="services.html">&larr; {{ t.back }}</a></p>
@@ -55,10 +54,28 @@
             <p class="pr price">{{ svc.price }} {{ t.pts }}</p>
             <p v-if="!svc.ownerUid">{{ t.unavail }}</p>
             <p v-else-if="user && svc.ownerUid === user.id">{{ t.selfown }}</p>
-            <a v-else class="pbtn block" :href="'request.html?id=' + svc.id">{{ t.reqsvc }}</a>
+            <a v-else class="pbtn block" href="#requestform">{{ t.reqsvc }}</a>
             <div class="ok" style="margin-top:12px">{{ t.verified }}</div>
           </div>
         </div>
+      </div>
+
+      <div v-if="reqBlocked" class="note">{{ t[reqBlocked] }}</div>
+      <div v-else-if="reqSvc" id="requestform" class="panel form" style="margin-top:20px;max-width:none">
+        <h2>{{ t.rq }}: {{ L(reqSvc.title) }}</h2>
+        <p>{{ t.rqsub }} {{ L(reqSvc.seller) }}.</p>
+        <p><b>{{ reqSvc.price }} {{ t.pts }}</b> {{ t.held }}</p>
+        <p class="hint">{{ t.reqnote }}</p>
+        <label for="rq_name">{{ t.name }}</label>
+        <input id="rq_name" v-model="reqName" type="text" :class="{ bad: reqErr.name }">
+        <div class="err">{{ reqErr.name }}</div>
+        <label for="rq_det">{{ t.details }}</label>
+        <textarea id="rq_det" v-model="reqDetails" rows="4" :class="{ bad: reqErr.det }"></textarea>
+        <div class="err">{{ reqErr.det }}</div>
+        <button class="pbtn" :disabled="reqBusy" @click="sendRequest">{{ t.send }}</button>
+        <a class="pbtn sec" href="services.html" style="display:inline-block">{{ t.back }}</a>
+        <div class="ok" v-if="reqOk">{{ reqOk }}</div>
+        <div class="err" v-if="reqMsg">{{ reqMsg }}</div>
       </div>
     </template>
   </main>

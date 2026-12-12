@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skillo &mdash; Offer a service</title>
+<title>Skillo &mdash; Offer</title>
 <link rel="icon" href="data:,">
 <!-- One shared stylesheet for every page. -->
 <link rel="stylesheet" href="style.css">
@@ -26,13 +26,12 @@
       <button class="lang" @click="logout">{{ t.nav.logout }}</button>
     </template>
     <template v-else>
-      <a class="lang" href="login.html">{{ t.nav.login }}</a>
-      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+      <a class="lang" href="auth.html">{{ t.nav.login }}</a>
+      <a class="lang" href="auth.html?mode=signup">{{ t.nav.signup }}</a>
     </template>
     <button class="lang" @click="toggleLang">{{ t.lb }}</button>
   </header>
 
-  <main>
     <div class="panel form">
       <h1>{{ t.offerT }}</h1>
       <label for="of_ty">{{ t.offertype }}</label>

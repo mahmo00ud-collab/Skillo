@@ -26,29 +26,56 @@
       <button class="lang" @click="logout">{{ t.nav.logout }}</button>
     </template>
     <template v-else>
-      <a class="lang" href="login.html">{{ t.nav.login }}</a>
-      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+      <a class="lang" href="auth.html">{{ t.nav.login }}</a>
+      <a class="lang" href="auth.html?mode=signup">{{ t.nav.signup }}</a>
     </template>
     <button class="lang" @click="toggleLang">{{ t.lb }}</button>
   </header>
 
-  <main>
-    <h1>{{ t.browse }}</h1>
-    <div class="bar">
-      <input v-model="q" :placeholder="t.search">
-      <button class="chip" v-for="c in cats" :key="c" :class="{ on: cat === c }" @click="cat = c">{{ t[c] }}</button>
+    <div class="bar" style="margin-bottom:18px">
+      <button class="chip" :class="{ on: sub === 'all' }" @click="sub = 'all'">{{ t.browse }}</button>
+      <button class="chip" :class="{ on: sub === 'top' }" @click="sub = 'top'">{{ t.top10 }}</button>
     </div>
-    <div class="grid">
-      <a class="card" v-for="s in filteredServices" :key="s.id" :href="'service.html?id=' + s.id">
-        <div class="cv" :style="{ background: G[s.g % 6] }">{{ s.label }}<span class="cat">{{ catLabel(s.cat).toUpperCase() }}</span></div>
-        <div class="bd">
-          <div class="t">{{ L(s.title) }}</div>
-          <div class="s"><span class="av"></span>{{ L(s.seller) }}</div>
-          <div class="r"><span><span class="st">&#9733;</span> {{ s.rating }} ({{ s.count }})</span><span class="pr">{{ s.price }} {{ t.pts }}</span></div>
-        </div>
-      </a>
-    </div>
-    <p v-if="!filteredServices.length">{{ t.nores }}</p>
+
+    <template v-if="sub === 'all'">
+      <h1>{{ t.browse }}</h1>
+      <div class="bar">
+        <input v-model="q" :placeholder="t.search">
+        <button class="chip" v-for="c in cats" :key="c" :class="{ on: cat === c }" @click="cat = c">{{ t[c] }}</button>
+      </div>
+      <div class="grid">
+        <a class="card" v-for="s in filteredServices" :key="s.id" :href="'service.html?id=' + s.id">
+          <div class="cv" :style="{ background: G[s.g % 6] }">{{ s.label }}<span class="cat">{{ catLabel(s.cat).toUpperCase() }}</span></div>
+          <div class="bd">
+            <div class="t">{{ L(s.title) }}</div>
+            <div class="s"><span class="av"></span>{{ L(s.seller) }}</div>
+            <div class="r"><span><span class="st">&#9733;</span> {{ s.rating }} ({{ s.count }})</span><span class="pr">{{ s.price }} {{ t.pts }}</span></div>
+          </div>
+        </a>
+      </div>
+      <p v-if="!filteredServices.length">{{ t.nores }}</p>
+    </template>
+
+    <template v-else>
+      <h1>{{ t.top10 }}</h1>
+      <div class="panel tbl">
+        <table>
+          <thead>
+            <tr><th>{{ t.rank }}</th><th>{{ t.service }}</th><th>{{ t.seller }}</th><th>{{ t.rating }}</th><th>{{ t.pts }}</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="(s, i) in topTen" :key="s.id">
+              <td>{{ i + 1 }}</td>
+              <td><a class="lnk" :href="'service.html?id=' + s.id">{{ L(s.title) }}</a></td>
+              <td>{{ L(s.seller) }}</td>
+              <td><span class="st">&#9733;</span> {{ s.rating }}</td>
+              <td>{{ s.price }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-if="!topTen.length">{{ t.nores }}</p>
+      </div>
+    </template>
     <div class="note">{{ t.demo }}</div>
   </main>
 </div>
