@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skillo &mdash; Admin</title>
+<link rel="icon" href="data:,">
+<!-- One shared stylesheet for every page. -->
+<link rel="stylesheet" href="style.css">
+<!-- Vue 3, global build, straight from the CDN. No npm, no build step. -->
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+</head>
+<body>
+
+<!-- Every page has the same root element: the shared header, then this page's screen. -->
+<div id="app" v-cloak>
+
+  <header>
+    <a class="logo" href="index.html">skill<b>o</b></a>
+    <nav>
+      <a v-for="l in navLinks" :key="l.href" :href="l.href" :class="{ on: isOn(l.page) }">{{ l.label }}</a>
+    </nav>
+    <div class="sp"></div>
+    <template v-if="user">
+      <span class="bal">{{ t.bal }}: {{ user.balance || 0 }} {{ t.pts }}</span>
+      <button class="lang" @click="logout">{{ t.nav.logout }}</button>
+    </template>
+    <template v-else>
+      <a class="lang" href="login.html">{{ t.nav.login }}</a>
+      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+    </template>
+    <button class="lang" @click="toggleLang">{{ t.lb }}</button>
+  </header>
+
+  <main>
+    <h1>{{ t.adminT }}</h1>
+    <div class="stat4">
+      <div class="panel"><b>{{ adUsers.length }}</b>{{ t.users }}</div>
+      <div class="panel"><b>{{ adActiveServices }}</b>{{ t.active }}</div>
+      <div class="panel"><b>{{ adRequestsCount }}</b>{{ t.today }}</div>
+      <div class="panel"><b>{{ adCirc }}</b>{{ t.circ }}</div>
+    </div>
+
+    <div class="panel tbl">
+      <h2>{{ t.pendS }}</h2>
+      <table v-if="adPendingServices.length">
+        <tbody>
+          <tr v-for="s in adPendingServices" :key="s.id">
+            <td>{{ L(s.title) }}</td><td>{{ L(s.seller) }}</td><td>{{ s.price }} {{ t.pts }}</td>
+            <td>
+              <button class="pbtn sm" @click="adminAction('sv_ok', s.id)">{{ t.approve }}</button>
+              <button class="pbtn sm red" @click="adminAction('sv_no', s.id)">{{ t.reject }}</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-else>{{ t.none }}</p>
+    </div>
+
+    <div class="panel tbl">
+      <h2>{{ t.pa }}</h2>
+      <table v-if="adPendingCourses.length">
+        <tbody>
+          <tr v-for="c in adPendingCourses" :key="c.id">
+            <td>{{ c.title }}</td><td>{{ c.ownerName }}</td><td>{{ c.price }} {{ t.pts }} &middot; {{ c.lessonCount || 0 }} {{ t.lessonscount }}</td>
+            <td>
+              <button class="pbtn sm" @click="adminAction('cv_ok', c.id)">{{ t.approve }}</button>
+              <button class="pbtn sm red" @click="adminAction('cv_no', c.id)">{{ t.reject }}</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-else>{{ t.none }}</p>
+    </div>
+
+    <div class="panel tbl">
+      <h2>{{ t.topreq }}</h2>
+      <table v-if="adPendingTopups.length">
+        <tbody>
+          <tr v-for="x in adPendingTopups" :key="x.id">
+            <td>{{ x.name }}</td><td>{{ x.points }} {{ t.pts }}</td><td>{{ x.method }} &middot; {{ x.receipt }}</td>
+            <td>
+              <button class="pbtn sm" @click="adminAction('tp_ok', x.id)">{{ t.approve }}</button>
+              <button class="pbtn sm red" @click="adminAction('tp_no', x.id)">{{ t.reject }}</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-else>{{ t.none }}</p>
+    </div>
+
+    <div class="panel tbl">
+      <h2>{{ t.wreq }}</h2>
+      <table v-if="adPendingWithdrawals.length">
+        <tbody>
+          <tr v-for="x in adPendingWithdrawals" :key="x.id">
+            <td>{{ x.name }}</td><td>{{ x.points }} {{ t.pts }}</td><td>{{ x.method }}</td>
+            <td>
+              <button class="pbtn sm" @click="adminAction('wd_ok', x.id)">{{ t.transfer_b }}</button>
+              <button class="pbtn sm red" @click="adminAction('wd_no', x.id)">{{ t.reject }}</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-else>{{ t.none }}</p>
+    </div>
+
+    <div class="panel tbl">
+      <h2>{{ t.usersT }}</h2>
+      <table>
+        <tbody>
+          <tr v-for="x in adUsers" :key="x.id">
+            <td>{{ x.name }}</td><td>{{ x.email }}</td>
+            <td>{{ x.role === 'admin' ? t.adm : t.student }}</td>
+            <td>{{ x.balance || 0 }}</td>
+            <td><span class="badge" :class="x.status === 'suspended' ? 'r' : 'g'">{{ x.status === 'suspended' ? t.suspended : t.active }}</span></td>
+            <td>
+              <button v-if="x.role !== 'admin'" class="pbtn sm" :class="{ red: x.status !== 'suspended' }" @click="adminAction('us', x.id)">
+                {{ x.status === 'suspended' ? t.activate : t.suspend }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- If the CDN is blocked or you are offline, say so instead of showing a blank page. -->
+<div id="bootfail" class="note">
+  Could not load the page. Check your internet connection, then reload.
+</div>
+<script>
+  // Warn instead of failing silently when Vue or a script file did not load.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var app = document.getElementById('app');
+      if (!window.Vue || !app || !app.children.length) document.getElementById('bootfail').style.display = 'block';
+    }, 4000);
+  });
+</script>
+
+<!-- This page's own entry point: it mounts the shared app on this screen. -->
+<script type="module">
+  import { mountPage } from "./app.js";
+  mountPage("admin");
+</script>
+
+</body>
+</html>

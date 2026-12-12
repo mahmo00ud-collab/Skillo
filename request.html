@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skillo &mdash; Request a service</title>
+<link rel="icon" href="data:,">
+<!-- One shared stylesheet for every page. -->
+<link rel="stylesheet" href="style.css">
+<!-- Vue 3, global build, straight from the CDN. No npm, no build step. -->
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+</head>
+<body>
+
+<!-- Every page has the same root element: the shared header, then this page's screen. -->
+<div id="app" v-cloak>
+
+  <header>
+    <a class="logo" href="index.html">skill<b>o</b></a>
+    <nav>
+      <a v-for="l in navLinks" :key="l.href" :href="l.href" :class="{ on: isOn(l.page) }">{{ l.label }}</a>
+    </nav>
+    <div class="sp"></div>
+    <template v-if="user">
+      <span class="bal">{{ t.bal }}: {{ user.balance || 0 }} {{ t.pts }}</span>
+      <button class="lang" @click="logout">{{ t.nav.logout }}</button>
+    </template>
+    <template v-else>
+      <a class="lang" href="login.html">{{ t.nav.login }}</a>
+      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+    </template>
+    <button class="lang" @click="toggleLang">{{ t.lb }}</button>
+  </header>
+
+  <main>
+    <p v-if="!reqSvc">{{ t.nf }}</p>
+    <template v-else>
+      <div v-if="reqBlocked">
+        <p>{{ t[reqBlocked] }}</p>
+        <p><a class="lnk" :href="'service.html?id=' + reqSvc.id">&larr; {{ t.back }}</a></p>
+      </div>
+      <div v-else class="panel form">
+        <h1>{{ t.rq }}: {{ L(reqSvc.title) }}</h1>
+        <p>{{ t.rqsub }} {{ L(reqSvc.seller) }}.</p>
+        <p><b>{{ reqSvc.price }} {{ t.pts }}</b> {{ t.held }}</p>
+        <p class="hint">{{ t.reqnote }}</p>
+        <label for="rq_name">{{ t.name }}</label>
+        <input id="rq_name" v-model="reqName" type="text" :class="{ bad: reqErr.name }">
+        <div class="err">{{ reqErr.name }}</div>
+        <label for="rq_det">{{ t.details }}</label>
+        <textarea id="rq_det" v-model="reqDetails" rows="4" :class="{ bad: reqErr.det }"></textarea>
+        <div class="err">{{ reqErr.det }}</div>
+        <button class="pbtn" :disabled="reqBusy" @click="sendRequest">{{ t.send }}</button>
+        <a class="pbtn sec" :href="'service.html?id=' + reqSvc.id" style="display:inline-block">{{ t.back }}</a>
+        <div class="ok" v-if="reqOk">{{ reqOk }}</div>
+        <div class="err" v-if="reqMsg">{{ reqMsg }}</div>
+      </div>
+    </template>
+  </main>
+</div>
+
+<!-- If the CDN is blocked or you are offline, say so instead of showing a blank page. -->
+<div id="bootfail" class="note">
+  Could not load the page. Check your internet connection, then reload.
+</div>
+<script>
+  // Warn instead of failing silently when Vue or a script file did not load.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var app = document.getElementById('app');
+      if (!window.Vue || !app || !app.children.length) document.getElementById('bootfail').style.display = 'block';
+    }, 4000);
+  });
+</script>
+
+<!-- This page's own entry point: it mounts the shared app on this screen. -->
+<script type="module">
+  import { mountPage } from "./app.js";
+  mountPage("request");
+</script>
+
+</body>
+</html>

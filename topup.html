@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skillo &mdash; Top up</title>
+<link rel="icon" href="data:,">
+<!-- One shared stylesheet for every page. -->
+<link rel="stylesheet" href="style.css">
+<!-- Vue 3, global build, straight from the CDN. No npm, no build step. -->
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+</head>
+<body>
+
+<!-- Every page has the same root element: the shared header, then this page's screen. -->
+<div id="app" v-cloak>
+
+  <header>
+    <a class="logo" href="index.html">skill<b>o</b></a>
+    <nav>
+      <a v-for="l in navLinks" :key="l.href" :href="l.href" :class="{ on: isOn(l.page) }">{{ l.label }}</a>
+    </nav>
+    <div class="sp"></div>
+    <template v-if="user">
+      <span class="bal">{{ t.bal }}: {{ user.balance || 0 }} {{ t.pts }}</span>
+      <button class="lang" @click="logout">{{ t.nav.logout }}</button>
+    </template>
+    <template v-else>
+      <a class="lang" href="login.html">{{ t.nav.login }}</a>
+      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+    </template>
+    <button class="lang" @click="toggleLang">{{ t.lb }}</button>
+  </header>
+
+  <main>
+    <h1>{{ t.topupT }}</h1>
+    <div class="panel">
+      <p>{{ t.choose }}</p>
+      <div class="opts">
+        <button class="opt" v-for="x in [50,100,200,500]" :key="x" :class="{ on: pts === x }" @click="pts = x">{{ x }} {{ t.pts }}</button>
+      </div>
+    </div>
+    <div class="panel form" style="max-width:none">
+      <p>{{ t.method }}</p>
+      <div class="opts" style="grid-template-columns:1fr 1fr">
+        <button class="opt" v-for="m in ['Vodafone Cash','InstaPay']" :key="m" :class="{ on: method === m }" @click="method = m">{{ m }}</button>
+      </div>
+      <p>{{ t.transfer }} <b>0100 000 0000</b></p>
+      <label for="tp_rc">{{ t.receipt }}</label>
+      <input id="tp_rc" v-model="receipt" type="text" :class="{ bad: topErr }">
+      <div class="err">{{ topErr }}</div>
+      <button class="pbtn" @click="submitTopup">{{ t.submitTop }}</button>
+      <div class="ok" v-if="topOk">{{ topOk }}</div>
+    </div>
+    <div class="note">{{ t.demo }}</div>
+  </main>
+</div>
+
+<!-- If the CDN is blocked or you are offline, say so instead of showing a blank page. -->
+<div id="bootfail" class="note">
+  Could not load the page. Check your internet connection, then reload.
+</div>
+<script>
+  // Warn instead of failing silently when Vue or a script file did not load.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var app = document.getElementById('app');
+      if (!window.Vue || !app || !app.children.length) document.getElementById('bootfail').style.display = 'block';
+    }, 4000);
+  });
+</script>
+
+<!-- This page's own entry point: it mounts the shared app on this screen. -->
+<script type="module">
+  import { mountPage } from "./app.js";
+  mountPage("topup");
+</script>
+
+</body>
+</html>

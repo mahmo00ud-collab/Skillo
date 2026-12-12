@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skillo &mdash; Sign up</title>
+<link rel="icon" href="data:,">
+<!-- One shared stylesheet for every page. -->
+<link rel="stylesheet" href="style.css">
+<!-- Vue 3, global build, straight from the CDN. No npm, no build step. -->
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+</head>
+<body>
+
+<!-- Every page has the same root element: the shared header, then this page's screen. -->
+<div id="app" v-cloak>
+
+  <header>
+    <a class="logo" href="index.html">skill<b>o</b></a>
+    <nav>
+      <a v-for="l in navLinks" :key="l.href" :href="l.href" :class="{ on: isOn(l.page) }">{{ l.label }}</a>
+    </nav>
+    <div class="sp"></div>
+    <template v-if="user">
+      <span class="bal">{{ t.bal }}: {{ user.balance || 0 }} {{ t.pts }}</span>
+      <button class="lang" @click="logout">{{ t.nav.logout }}</button>
+    </template>
+    <template v-else>
+      <a class="lang" href="login.html">{{ t.nav.login }}</a>
+      <a class="lang" href="signup.html">{{ t.nav.signup }}</a>
+    </template>
+    <button class="lang" @click="toggleLang">{{ t.lb }}</button>
+  </header>
+
+  <main>
+    <div class="panel form">
+      <h1>{{ isSignup ? t.su : t.wback }}</h1>
+      <p>{{ t.wtxt }}</p>
+
+      <template v-if="isSignup">
+        <label for="f_name">{{ t.name }}</label>
+        <input id="f_name" v-model="sName" type="text" placeholder="e.g. Omar Ahmed" :class="{ bad: authErr.name }">
+        <div class="err">{{ authErr.name }}</div>
+      </template>
+
+      <label for="f_email">{{ t.username }}</label>
+      <input id="f_email" v-model="lEmail" type="text" placeholder="username" :class="{ bad: authErr.email }">
+      <div class="err">{{ authErr.email }}</div>
+
+      <label for="f_pass">{{ t.pass }}</label>
+      <input id="f_pass" v-model="sPass" type="password" placeholder="&ge; 6" :class="{ bad: authErr.pass }">
+      <div class="err">{{ authErr.pass }}</div>
+
+      <template v-if="isSignup">
+        <label for="f_pass2">{{ t.pass2 }}</label>
+        <input id="f_pass2" v-model="sPass2" type="password" :class="{ bad: authErr.pass2 }">
+        <div class="err">{{ authErr.pass2 }}</div>
+
+        <label>{{ t.photo }}</label>
+        <div class="row2">
+          <span class="av big" :class="{ ph: !!photo }" :style="photo ? { background: 'url(' + photo + ') center/cover' } : null"></span>
+          <input id="f_ph" type="file" accept="image/*" @change="onPhoto">
+        </div>
+        <div class="err">{{ authErr.ph }}</div>
+      </template>
+
+      <p v-if="!isSignup" class="hint">{{ t.forgotnote }}</p>
+
+      <button class="pbtn" style="width:100%" :disabled="authBusy" @click="submitAuth">
+        {{ isSignup ? t.createacc : t.li }}
+      </button>
+
+      <p v-if="isSignup">{{ t.have }} <a class="lnk" href="login.html"><b>{{ t.li }}</b></a></p>
+      <p v-else>{{ t.newto }} <a class="lnk" href="signup.html"><b>{{ t.su }}</b></a></p>
+
+      <div class="err" v-if="authMsg">{{ authMsg }}</div>
+    </div>
+  </main>
+</div>
+
+<!-- If the CDN is blocked or you are offline, say so instead of showing a blank page. -->
+<div id="bootfail" class="note">
+  Could not load the page. Check your internet connection, then reload.
+</div>
+<script>
+  // Warn instead of failing silently when Vue or a script file did not load.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var app = document.getElementById('app');
+      if (!window.Vue || !app || !app.children.length) document.getElementById('bootfail').style.display = 'block';
+    }, 4000);
+  });
+</script>
+
+<!-- This page's own entry point: it mounts the shared app on this screen. -->
+<script type="module">
+  import { mountPage } from "./app.js";
+  mountPage("signup");
+</script>
+
+</body>
+</html>
